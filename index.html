@@ -1,0 +1,143 @@
+<!-- Champu AI HTML Version -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Champu AI — Mobile Chat</title>
+    <style>
+        body {
+            margin: 0;
+            background: #0f1724;
+            font-family: Arial, sans-serif;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        #chatBox {
+            flex: 1;
+            overflow-y: auto;
+            background: #0b1220;
+            padding: 10px;
+            scroll-behavior: smooth;
+        }
+        .user {
+            background: #0b93f6;
+            color: white;
+            padding: 10px 14px;
+            margin: 8px;
+            border-radius: 14px;
+            max-width: 80%;
+            margin-left: auto;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+        .ai {
+            background: #1f2937;
+            color: #e6eef8;
+            padding: 10px 14px;
+            margin: 8px;
+            border-radius: 14px;
+            max-width: 80%;
+            margin-right: auto;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+        .meta {
+            text-align: center;
+            color: #9AA4B2;
+            font-size: 13px;
+            margin: 4px 0;
+        }
+        #controls {
+            display: flex;
+            padding: 10px;
+            background: #0f1724;
+            gap: 8px;
+            border-top: 1px solid #222;
+        }
+        #inputBox {
+            flex: 1;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+        }
+        button {
+            padding: 12px 16px;
+            background: #7c3aed;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        /* 📱 Mobile Responsive */
+        @media (max-width: 600px) {
+            .user, .ai { max-width: 90%; font-size: 15px; }
+            #inputBox { font-size: 15px; padding: 10px; }
+            button { padding: 10px 14px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<h2 style="text-align:center; padding:10px; font-size:20px;">Champu AI — Mobile Chat</h2>
+
+<div id="chatBox"></div>
+
+<div id="controls">
+    <input id="inputBox" placeholder="Type your message..." />
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+const API_KEY = "ee910255-025d-4de3-aa5f-348459b6ad78";
+const API_URL = "https://api.sambanova.ai/v1/chat/completions";
+const MODEL = "gpt-oss-120b";
+
+function scrollToBottom(){ chatBox.scrollTop = chatBox.scrollHeight; }
+function appendUser(text){ chatBox.innerHTML += `<div class='user'>${text}</div>`; scrollToBottom(); }
+function appendAI(text){ chatBox.innerHTML += `<div class='ai'>${text}</div>`; scrollToBottom(); }
+function appendMeta(text){ chatBox.innerHTML += `<div class='meta'>${text}</div>`; scrollToBottom(); }
+
+async function sendMessage(){
+    let text = inputBox.value.trim();
+    if(!text) return;
+
+    inputBox.value = "";
+    appendUser(text);
+    appendMeta("AI thinking...");
+
+    const body = {
+        model: MODEL,
+        messages: [
+            { role: "system", content: "You are a helpful assistant." },
+            { role: "user", content: text }
+        ]
+    };
+
+    try{
+        const res = await fetch(API_URL,{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":`Bearer ${API_KEY}`
+            },
+            body:JSON.stringify(body)
+        });
+
+        if(!res.ok){ appendAI("[API Error] " + res.status); return; }
+
+        const data = await res.json();
+        let reply = data.choices?.[0]?.message?.content || "(No response)";
+        appendAI(reply);
+    }catch(err){ appendAI("[Request Failed] " + err); }
+}
+</script>
+
+</body>
+</html>s
